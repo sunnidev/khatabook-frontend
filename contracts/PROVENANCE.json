@@ -1,11 +1,11 @@
 {
   "source": "../backend/docs/openapi.json",
   "openapiVersion": "3.1.0",
-  "pathCount": 64,
-  "operationCount": 82,
-  "contractSha256": "78180C98617585C5962E7945C0DFAC577EF3B0DC0F2B267271C23133E1303915",
+  "pathCount": 85,
+  "operationCount": 106,
+  "contractSha256": "05DDE10FBF95360F20289C36B67DDE497DD5C302CCD4AABFFDB81D0E50D49EB9",
   "generatedSchemaPath": "src/lib/api/schema.d.ts",
-  "generatedSchemaSha256": "DD15248ADCEF0D1191C66766C65DB1ED312C497EF968D1548496BEF64136EEB5",
+  "generatedSchemaSha256": "2A0C993E50C5CBD4A71109521A171392DCCFC1364E1795E2610E6EE324D7A120",
   "generator": "openapi-typescript@7.13.0",
   "pinnedAt": "2026-12-19"
 }

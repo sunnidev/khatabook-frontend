@@ -1,5 +1,10 @@
 'use client';
 
+import PlatformDisabled from '@/app/(platform)/platform/login/page';
+import { usePathname } from 'next/navigation';
+import { PlatformProvider } from '@/lib/platform/provider';
+import { ConsoleLayout } from '@/components/platform/shell';
+import { OperatorLogin } from '@/components/platform/account';
 import type * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { ShieldAlert } from 'lucide-react';
@@ -9,9 +14,33 @@ import { LanguageToggle, ThemeToggle } from './controls';
 /**
  * Completely separate Super Admin / Platform Layout Scope (§10).
  * Uses distinct platform chrome so operators never confuse platform and business workspaces.
- * Never authenticates platform operators via ordinary TENANT-audience sessions (API-006 disabled).
+ * Never authenticates platform operators via ordinary TENANT-audience sessions (disabled unless explicitly configured).
  */
-export function PlatformShell({ children }: { readonly children: React.ReactNode }) {
+export function PlatformShell({
+  children,
+  enabled = false,
+}: {
+  readonly children: React.ReactNode;
+  enabled?: boolean;
+}) {
+  const path = usePathname();
+  if (!enabled)
+    return (
+      <PublicShell>{path === '/platform/login' ? children : <PlatformDisabled />}</PublicShell>
+    );
+  return (
+    <PlatformProvider>
+      {path === '/platform/login' ? (
+        <PublicShell>
+          <OperatorLogin />
+        </PublicShell>
+      ) : (
+        <ConsoleLayout>{children}</ConsoleLayout>
+      )}
+    </PlatformProvider>
+  );
+}
+function PublicShell({ children }: { readonly children: React.ReactNode }) {
   const tBrand = useTranslations('brand');
   const tPlatform = useTranslations('platform');
 

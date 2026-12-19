@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import * as React from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
@@ -14,6 +15,7 @@ import { makeQueryClient } from '@/lib/query/client';
  * - Request-isolated QueryClient created once per browser tree (never persisted to storage).
  */
 export function AppProviders({ children }: { readonly children: React.ReactNode }) {
+  const path = usePathname();
   const [queryClient] = React.useState(() => makeQueryClient());
 
   return (
@@ -26,10 +28,12 @@ export function AppProviders({ children }: { readonly children: React.ReactNode 
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={250}>
-          <AuthProvider>
-            {children}
-            <Toaster />
-          </AuthProvider>
+          {path === '/platform' || path.startsWith('/platform/') ? (
+            children
+          ) : (
+            <AuthProvider>{children}</AuthProvider>
+          )}
+          <Toaster />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

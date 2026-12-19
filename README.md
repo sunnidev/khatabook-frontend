@@ -1,5 +1,15 @@
 # KhataFlow web dashboard
 
+## Phase 11 · Super Admin
+
+The [snapshot](contracts/openapi.snapshot.json) now has 106 operations on 85 paths, SHA-256 `05DDE10FBF95360F20289C36B67DDE497DD5C302CCD4AABFFDB81D0E50D49EB9`. The sections below document the Phase 10 foundation. Run `npm.cmd run api:check` and `npm.cmd run check` here. Only regenerate with `npm.cmd run api:types` after reviewing the backend export.
+
+After the setup below, enable the isolated development backend and provision a synthetic operator using the backend README. Set `$env:PLATFORM_ENABLED='true'` in the Next.js terminal only and run `npm.cmd run dev`. Run `npm.cmd run proxy:https` in another terminal if that proxy is not already running. Visit https://127.0.0.1:8443/platform/login using the configured local origin. Enter the enrolled operator email, password and fresh TOTP. Without activation the notice remains. Keep all database, factor and signing secrets out of the web environment.
+
+For automated verification use PostgreSQL 18 binaries in PG_BIN, Docker Redis, Chrome, the built sibling backend and built frontend. Run `node scripts/run-live-e2e.mjs` for the ordinary dashboard and `node scripts/run-live-e2e.mjs --platform` separately for the console. Both runs create and remove disposable services. Platform screenshots default to temporary storage so the submitted evidence survives repeated verification. Set KF_UPDATE_PLATFORM_SHOTS=1 only for a deliberate evidence refresh. No persistent operator is seeded.
+
+Run `npm.cmd test -- src/tests/components/platform.test.tsx` for isolated component behavior, `npm.cmd run test:coverage` for V8 coverage and `node scripts/run-live-e2e.mjs --platform --grep closeout` for the targeted management workflows. The full platform command runs both browser scenarios. Keep the synthetic credentials and failure artifacts private. The browser runner disables platform traces and automatic failure screenshots.
+
 This repository owns the independent **Next.js App Router** web application for KhataFlow (`frontend/`). All business logic, authorization, financial posting, and PostgreSQL persistence remain centralized in the Fastify REST API (`../backend`).
 
 ---

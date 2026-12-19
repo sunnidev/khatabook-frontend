@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Disposable full-stack live E2E runner for KhataFlow Phase 10 (§31–32).
+ * Disposable full-stack live E2E runner for KhataFlow Phase 10 and opt-in Phase 11.
  *
  * Spins up strictly disposable local infrastructure:
  *  1. Disposable PostgreSQL 18.7 cluster in os.tmpdir() initialized with backend migrations 0001-0003
@@ -29,14 +29,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(__dirname, '..');
 const backendRoot = path.resolve(frontendRoot, '..', 'backend');
-const screenshotsDir = path.resolve(
-  frontendRoot,
-  '..',
-  'docs',
-  'phases',
-  'phase-10',
-  'screenshots',
-);
+const platform = process.argv.includes('--platform');
+const platformShots = path.resolve(frontendRoot, '..', 'docs', 'phases', 'phase-11', 'screenshots');
 
 const pgBin = process.env.PG_BIN || 'C:\\Program Files\\PostgreSQL\\18\\bin';
 const exe = (name) => path.join(pgBin, name + (process.platform === 'win32' ? '.exe' : ''));
@@ -57,6 +51,7 @@ function runCmd(program, args, opts = {}) {
     encoding: 'utf8',
     windowsHide: true,
     timeout: 120_000,
+    ...(program === exe('pg_ctl') ? { stdio: 'ignore' } : {}),
     ...opts,
   });
   if (r.status !== 0) {
@@ -68,6 +63,11 @@ function runCmd(program, args, opts = {}) {
 }
 
 const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'kf10-e2e-'));
+const screenshotsDir =
+  platform && process.env.KF_UPDATE_PLATFORM_SHOTS === '1'
+    ? platformShots
+    : path.join(tmpBase, 'screenshots');
+const ageMarker = path.join(tmpBase, 'age-session');
 const pgData = path.join(tmpBase, 'pgdata');
 const tlsDir = path.join(tmpBase, 'tls');
 const keyFile = path.join(tmpBase, 'jwks.json');
@@ -135,6 +135,7 @@ try {
     '--auth=scram-sha-256',
     '--encoding=UTF8',
     '--locale=C',
+    '--no-sync',
   ]);
   fs.unlinkSync(pwFile);
   runCmd(exe('pg_ctl'), [
@@ -154,19 +155,40 @@ try {
     kf_application: secret(),
     kf_identity: secret(),
     kf_worker: secret(),
+    kf_platform: secret(),
   };
   const dbName = 'khataflow_phase10_e2e';
   const pgUrl = (role, pass, db = dbName) =>
     `postgresql://${role}:${pass}@127.0.0.1:${pgPort}/${db}`;
 
   const psql = (connUrl, sqlOrFile, isFile = false) => {
-    const args = [
-      connUrl,
-      '-v',
-      'ON_ERROR_STOP=1',
-      ...(isFile ? ['-f', sqlOrFile] : ['-c', sqlOrFile]),
-    ];
-    return runCmd(exe('psql'), args);
+    const db = new URL(connUrl);
+    const result = spawnSync(
+      exe('psql'),
+      [
+        '-X',
+        '-h',
+        '127.0.0.1',
+        '-p',
+        String(pgPort),
+        '-U',
+        db.username,
+        '-d',
+        db.pathname.slice(1),
+        '-v',
+        'ON_ERROR_STOP=1',
+        '-f',
+        isFile ? sqlOrFile : '-',
+      ],
+      {
+        env: { ...process.env, PGPASSWORD: db.password },
+        input: isFile ? undefined : sqlOrFile,
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 120000,
+      },
+    );
+    if (result.status !== 0) throw Error('Isolated SQL step failed (' + result.status + ')');
   };
 
   const adminUrl = pgUrl('fixture_admin', adminPass, 'postgres');
@@ -176,17 +198,28 @@ try {
       `CREATE ROLE kf_migrator LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${rolePass.kf_migrator}';`,
       `CREATE ROLE kf_application LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${rolePass.kf_application}';`,
       `CREATE ROLE kf_worker LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${rolePass.kf_worker}';`,
+      ...(platform
+        ? [
+            `CREATE ROLE kf_platform NOINHERIT LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${rolePass.kf_platform}';`,
+          ]
+        : []),
       `CREATE ROLE kf_identity NOINHERIT LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${rolePass.kf_identity}';`,
     ].join('\n'),
   );
   psql(adminUrl, `CREATE DATABASE ${dbName} OWNER kf_migrator;`);
 
   const migratorUrl = pgUrl('kf_migrator', rolePass.kf_migrator);
-  // Apply the exact 3 approved migrations + reference seed + strict least-privilege access SQL
+  // Apply the inherited migrations and optional platform migration + reference seed + strict least-privilege access SQL
   for (const rel of [
     'prisma/migrations/202612160001_baseline/migration.sql',
     'prisma/migrations/202612160002_integrity/migration.sql',
     'prisma/migrations/202612180003_tenancy_support/migration.sql',
+    ...(platform
+      ? [
+          'prisma/migrations/202612190004_platform_console/migration.sql',
+          'prisma/access/platform.sql',
+        ]
+      : []),
     'prisma/seed/reference.sql',
     'scripts/local-grants.sql',
     'prisma/access/identity.sql',
@@ -196,6 +229,34 @@ try {
     psql(migratorUrl, path.join(backendRoot, rel), true);
   }
 
+  const newKey = () => randomBytes(32).toString('hex');
+  const factorKey = newKey();
+  const accounts = platform
+    ? await (
+        await import('../../backend/scripts/platform-fixtures.mjs')
+      ).operators(migratorUrl, factorKey)
+    : [];
+  // Test-only clock fixture. No database credentials go to the browser worker.
+  if (platform)
+    fs.watchFile(ageMarker, { interval: 150 }, (stat) => {
+      if (!stat.size) return;
+      fs.unwatchFile(ageMarker);
+      const id = accounts[4].id;
+      if (!/^[a-f0-9-]{36}$/.test(id)) return;
+      try {
+        psql(
+          migratorUrl,
+          `DO $$ BEGIN
+        UPDATE platform_sessions SET created_at=created_at-interval '6 minutes',expires_at=expires_at-interval '6 minutes',authenticated_at=authenticated_at-interval '6 minutes'
+        WHERE user_id='${id}' AND revoked_at IS NULL;
+        IF NOT FOUND THEN RAISE EXCEPTION 'Missing operator fixture'; END IF;
+      END $$;`,
+        );
+        fs.writeFileSync(ageMarker + '.done', 'ok');
+      } catch {
+        console.error('Failed to age disposable operator session');
+      }
+    });
   // 2. Disposable Redis container
   console.log(`[e2e] Starting disposable Redis on 127.0.0.1:${redisPort}...`);
   runCmd('docker', [
@@ -297,6 +358,15 @@ try {
       TRUSTED_PROXY_CIDRS: '127.0.0.1/32',
       RATE_LIMIT_MAX: '500',
       AUTH_ENABLED: 'true',
+      PLATFORM_ENABLED: String(platform),
+      ...(platform
+        ? {
+            PLATFORM_DATABASE_URL: pgUrl('kf_platform', rolePass.kf_platform),
+            PLATFORM_SIGNING_KEY: newKey(),
+            PLATFORM_STATE_KEY: newKey(),
+            PLATFORM_FACTOR_KEY: factorKey,
+          }
+        : {}),
       AUTH_KEYS_PATH: keyFile,
       AUTH_ISSUER: 'https://issuer.khataflow.local',
       AUTH_WEB_ORIGIN: publicOrigin,
@@ -321,6 +391,7 @@ try {
       env: {
         ...process.env,
         NODE_ENV: 'production',
+        PLATFORM_ENABLED: String(platform),
         API_INTERNAL_URL: `http://127.0.0.1:${apiPort}`,
         APP_PUBLIC_ORIGIN: publicOrigin,
       },
@@ -376,12 +447,17 @@ try {
   const pwEnv = {
     ...process.env,
     E2E_BASE_URL: publicOrigin,
+    ...(platform
+      ? { KF_TEST_OPERATORS: JSON.stringify(accounts), KF_TEST_AGE_MARKER: ageMarker }
+      : {}),
     E2E_MAIL_URL: `http://127.0.0.1:${mailPort}`,
     E2E_API_INTERNAL_URL: `http://127.0.0.1:${apiPort}`,
     E2E_SCREENSHOTS_DIR: screenshotsDir,
   };
-  const extraPwArgs = process.argv.slice(2);
-  const pwArgs = ['test', ...extraPwArgs];
+  const extraPwArgs = platform
+    ? ['src/tests/e2e/phase11.spec.ts', ...process.argv.slice(2).filter((v) => v !== '--platform')]
+    : [...process.argv.slice(2), '--grep-invert', 'Phase 11'];
+  const pwArgs = ['test', ...extraPwArgs, ...(platform ? ['--reporter=list', '--trace=off'] : [])];
   // Use async spawn (NOT spawnSync!) so the local mailServer on this event loop stays responsive
   const pwStatus = await new Promise((resolve, reject) => {
     const pwChild =
@@ -414,6 +490,7 @@ try {
     console.log('[e2e] PASS all live backend Playwright E2E, a11y, responsive & screenshot checks');
   }
 } finally {
+  fs.unwatchFile(ageMarker);
   for (const { child, fd } of children.reverse()) {
     try {
       child.kill('SIGTERM');
