@@ -1,0 +1,219 @@
+@import 'tailwindcss';
+
+/*
+ * KhataFlow — Approved Ledger Green Design System (Phase 02 D-015, design-tokens.json)
+ * Default mode: Light (even when OS prefers dark; user-controlled toggle sets `.dark` on <html>).
+ * Never override with generic default palettes.
+ */
+
+:root {
+  --kf-primary: #125744;
+  --kf-on-primary: #ffffff;
+  --kf-secondary: #294e65;
+  --kf-accent: #d7eb98;
+  --kf-on-accent: #182f27;
+  --kf-background: #f5f5ee;
+  --kf-surface: #ffffff;
+  --kf-card: #ffffff;
+  --kf-border: #c5cfc6;
+  --kf-control-border: #748178;
+  --kf-text: #182f27;
+  --kf-muted: #4d6259;
+  --kf-success: #22613f;
+  --kf-warning: #794b0e;
+  --kf-error: #a43034;
+  --kf-info: #205478;
+  --kf-credit: #235a78;
+  --kf-debit: #783f60;
+  --kf-receivable: #166247;
+  --kf-payable: #79531d;
+  --kf-focus: #245fc1;
+  --kf-soft: #e8eee6;
+
+  /* Evergreen navigation rail & balance hero (from approved Phase 02 prototype) */
+  --kf-rail-bg: #173e31;
+  --kf-rail-text: #eff7ef;
+  --kf-rail-muted: #c0d1bd;
+  --kf-rail-active-bg: #315a48;
+  --kf-rail-active-text: #ebf6cd;
+  --kf-hero-bg: #224d3c;
+  --kf-hero-figure: #e3f2b4;
+
+  /* Separate Platform Console banner ink */
+  --kf-platform-bg: #1c3144;
+  --kf-platform-text: #eef4fa;
+
+  --kf-shadow-card: 0 2px 8px #10281c0a;
+  --kf-shadow-dialog: 0 16px 64px #10281c33;
+  --kf-scrim: rgba(16, 40, 29, 0.52);
+
+  --kf-font-latin: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --kf-font-urdu: 'Noto Naskh Arabic Variable', 'Noto Naskh Arabic', 'Segoe UI', serif;
+
+  color-scheme: light;
+}
+
+.dark {
+  --kf-primary: #a7e0bd;
+  --kf-on-primary: #123526;
+  --kf-secondary: #aacde7;
+  --kf-accent: #cfdf8e;
+  --kf-on-accent: #123526;
+  --kf-background: #14251f;
+  --kf-surface: #1d322a;
+  --kf-card: #20372f;
+  --kf-border: #435c50;
+  --kf-control-border: #879e90;
+  --kf-text: #eff5ed;
+  --kf-muted: #bdcec2;
+  --kf-success: #a0dfae;
+  --kf-warning: #f5ce8f;
+  --kf-error: #ffb2ad;
+  --kf-info: #a6d5f2;
+  --kf-credit: #a1d4ef;
+  --kf-debit: #e8bad1;
+  --kf-receivable: #a1dfbd;
+  --kf-payable: #f2cf92;
+  --kf-focus: #a7cdff;
+  --kf-soft: #31493c;
+
+  --kf-rail-bg: #112c22;
+  --kf-rail-text: #eff7ef;
+  --kf-rail-muted: #b5cbb6;
+  --kf-rail-active-bg: #274d3d;
+  --kf-rail-active-text: #e3f2b4;
+  --kf-hero-bg: #1b3d30;
+  --kf-hero-figure: #e3f2b4;
+
+  --kf-platform-bg: #152536;
+  --kf-platform-text: #eef4fa;
+
+  --kf-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --kf-shadow-dialog: 0 16px 64px rgba(0, 0, 0, 0.55);
+  --kf-scrim: rgba(7, 18, 13, 0.68);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-primary: var(--kf-primary);
+  --color-on-primary: var(--kf-on-primary);
+  --color-secondary: var(--kf-secondary);
+  --color-accent: var(--kf-accent);
+  --color-on-accent: var(--kf-on-accent);
+  --color-background: var(--kf-background);
+  --color-surface: var(--kf-surface);
+  --color-card: var(--kf-card);
+  --color-border: var(--kf-border);
+  --color-control-border: var(--kf-control-border);
+  --color-foreground: var(--kf-text);
+  --color-muted: var(--kf-muted);
+  --color-success: var(--kf-success);
+  --color-warning: var(--kf-warning);
+  --color-error: var(--kf-error);
+  --color-info: var(--kf-info);
+  --color-credit: var(--kf-credit);
+  --color-debit: var(--kf-debit);
+  --color-receivable: var(--kf-receivable);
+  --color-payable: var(--kf-payable);
+  --color-focus: var(--kf-focus);
+  --color-soft: var(--kf-soft);
+  --color-rail: var(--kf-rail-bg);
+  --color-rail-foreground: var(--kf-rail-text);
+  --color-rail-muted: var(--kf-rail-muted);
+  --color-rail-active: var(--kf-rail-active-bg);
+  --color-rail-active-foreground: var(--kf-rail-active-text);
+  --color-hero: var(--kf-hero-bg);
+  --color-hero-figure: var(--kf-hero-figure);
+  --color-platform: var(--kf-platform-bg);
+  --color-platform-foreground: var(--kf-platform-text);
+
+  --radius-input: 8px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --shadow-card: var(--kf-shadow-card);
+  --shadow-dialog: var(--kf-shadow-dialog);
+}
+
+@layer base {
+  * {
+    border-color: var(--kf-border);
+  }
+
+  html {
+    background-color: var(--kf-background);
+    color: var(--kf-text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--kf-background);
+    color: var(--kf-text);
+    font-family: var(--kf-font-latin);
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    overflow-x: clip;
+  }
+
+  html[lang='ur'] body {
+    font-family: var(--kf-font-urdu);
+    line-height: 1.85;
+  }
+
+  html[lang='ur'] :is(h1, h2, h3) {
+    letter-spacing: normal;
+    line-height: 1.65;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--kf-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: -120px;
+  inset-inline-start: 16px;
+  z-index: 60;
+  background-color: var(--kf-surface);
+  color: var(--kf-text);
+  border: 2px solid var(--kf-focus);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  inset-block-start: 12px;
+}

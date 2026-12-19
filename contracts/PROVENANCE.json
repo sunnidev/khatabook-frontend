@@ -1,0 +1,11 @@
+{
+  "source": "../backend/docs/openapi.json",
+  "openapiVersion": "3.1.0",
+  "pathCount": 64,
+  "operationCount": 82,
+  "contractSha256": "78180C98617585C5962E7945C0DFAC577EF3B0DC0F2B267271C23133E1303915",
+  "generatedSchemaPath": "src/lib/api/schema.d.ts",
+  "generatedSchemaSha256": "DD15248ADCEF0D1191C66766C65DB1ED312C497EF968D1548496BEF64136EEB5",
+  "generator": "openapi-typescript@7.13.0",
+  "pinnedAt": "2026-12-19"
+}

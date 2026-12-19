@@ -1,0 +1,28 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build & caches
+/.next/
+/out/
+/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment & disposable local TLS
+.env
+.env.*
+!.env.example
+/.local-tls/
+
+# Test & coverage outputs
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db

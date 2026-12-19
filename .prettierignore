@@ -1,0 +1,9 @@
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+node_modules/
+package-lock.json
+src/lib/api/schema.d.ts
+contracts/openapi.snapshot.json
