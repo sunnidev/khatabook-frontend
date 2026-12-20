@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Building2, Clock, ShieldCheck } from 'lucide-react';
+import { Building2, Clock, ShieldCheck, FilePlus2, Banknote, Users, BookOpen } from 'lucide-react';
 import { apiClient } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/provider';
@@ -17,12 +17,10 @@ import { Separator } from '@/components/ui/separator';
 import { AdvanceIndicator, MoneyDisplay } from '@/components/money';
 import { ErrorState, LoadingState } from '@/components/states';
 
-/**
- * Business Shell Landing Page (/b/[tenant], WEB-B-007 foundation).
- * Displays authoritative resolved context + authorized minimal live financial summary
- * when caller holds `dashboard.read`. Full operational CRUD screens belong to Phase 12.
- */
+import { Go, Metrics, Panel, bar } from '@/features/business/ui';
+import { useLocale } from 'next-intl';
 export default function BusinessLandingPage() {
+  const ur = useLocale() === 'ur';
   const t = useTranslations('business.shell');
   const tCommon = useTranslations('common');
   const tErrors = useTranslations('errors');
@@ -37,7 +35,7 @@ export default function BusinessLandingPage() {
       : ['tenant', tenantId, 'anonymous', 'dashboard'],
     queryFn: async ({ signal }) => (await apiClient.getDashboard(tenantId, {}, signal)).data.data,
     enabled: user !== null && context !== null && canReadDashboard,
-    staleTime: 30_000,
+    staleTime: 0,
   });
 
   if (!context) return <LoadingState />;
@@ -56,7 +54,6 @@ export default function BusinessLandingPage() {
             {business.name}
           </h1>
           <p className="text-sm text-muted">
-            {t('contextSummary')} ·{' '}
             <span dir="ltr" className="ltr-isolate font-mono">
               {business.slug}
             </span>
@@ -72,12 +69,34 @@ export default function BusinessLandingPage() {
           </Badge>
         </div>
       </div>
-
-      {/* Phase 10 Foundation Notice */}
-      <Alert variant="info" title={t('phase12BannerTitle')}>
-        {t('phase12BannerDesc')}
-      </Alert>
-
+      <div className={bar}>
+        {permissions.has('invoices.create') &&
+          permissions.has('invoices.read') &&
+          permissions.has('customers.read') && (
+            <Go to="invoices/new" action>
+              <FilePlus2 aria-hidden="true" size={18} />
+              {ur ? 'نیا بل' : 'New invoice'}
+            </Go>
+          )}
+        {permissions.has('payments.read') && (
+          <Go to="payments" action>
+            <Banknote aria-hidden="true" size={18} />
+            {ur ? 'ادائیگیاں' : 'Payments'}
+          </Go>
+        )}
+        {permissions.has('customers.read') && (
+          <Go to="customers" action>
+            <Users aria-hidden="true" size={18} />
+            {ur ? 'گاہک' : 'Customers'}
+          </Go>
+        )}
+        {permissions.has('ledger.read') && (
+          <Go to="khata" action>
+            <BookOpen aria-hidden="true" size={18} />
+            {ur ? 'ڈیجیٹل کھاتہ' : 'Digital Khata'}
+          </Go>
+        )}
+      </div>{' '}
       {/* Authorized Live Financial Summary (strictly gated on dashboard.read) */}
       {canReadDashboard ? (
         dashboardQuery.isLoading ? (
@@ -98,7 +117,7 @@ export default function BusinessLandingPage() {
           <section aria-labelledby="live-summary-heading" className="space-y-4">
             <div className="space-y-0.5">
               <h2 id="live-summary-heading" className="text-lg font-semibold text-foreground">
-                {t('liveSummaryTitle')}
+                {ur ? 'مالی خلاصہ' : 'Financial summary'}
               </h2>
               <p className="text-xs text-muted">
                 {t('liveSummarySubtitle', {
@@ -151,11 +170,11 @@ export default function BusinessLandingPage() {
                   </CardHeader>
                   <CardContent className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-muted">Cash</span>
+                      <span className="text-xs text-muted">{ur ? 'نقد' : 'Cash'}</span>
                       <MoneyDisplay amount={dashboardQuery.data.cashBalance} size="md" />
                     </div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-muted">Bank</span>
+                      <span className="text-xs text-muted">{ur ? 'بینک' : 'Bank'}</span>
                       <MoneyDisplay amount={dashboardQuery.data.bankBalance} size="md" />
                     </div>
                   </CardContent>
@@ -189,7 +208,36 @@ export default function BusinessLandingPage() {
               </div>
             </div>
 
-            {/* Recent Posted Transactions */}
+            <Panel title={(ur ? 'آج' : 'Today') + ' · ' + dashboardQuery.data.today}>
+              <Metrics
+                rows={[
+                  [ur ? 'فروخت' : 'Sales', dashboardQuery.data.todaySales],
+                  [ur ? 'وصولی' : 'Collections', dashboardQuery.data.todayCollections],
+                  [ur ? 'ادائیگی' : 'Disbursements', dashboardQuery.data.todayDisbursements],
+                  [ur ? 'اخراجات' : 'Expenses', dashboardQuery.data.todayExpenses],
+                ]}
+              />
+            </Panel>
+            <Panel title={dashboardQuery.data.from + ' – ' + dashboardQuery.data.to}>
+              <Metrics
+                rows={[
+                  [
+                    ur ? 'کاروباری نتیجہ' : 'Operating result',
+                    dashboardQuery.data.periodOperatingResult,
+                  ],
+                  [ur ? 'نقد بہاؤ' : 'Net cash flow', dashboardQuery.data.periodNetCashFlow],
+                  [
+                    ur ? 'بقایا بل' : 'Open invoices outstanding',
+                    dashboardQuery.data.invoiceSummary.openOutstanding,
+                  ],
+                ]}
+              />
+              <p>
+                {ur ? 'میعاد گزر گئی' : 'Overdue'} ·{' '}
+                {dashboardQuery.data.invoiceSummary.overdueCount} /{' '}
+                {dashboardQuery.data.invoiceSummary.openCount}
+              </p>
+            </Panel>
             <Card>
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -227,7 +275,6 @@ export default function BusinessLandingPage() {
       ) : (
         <Alert variant="warning">{t('noDashboardPermission')}</Alert>
       )}
-
       {/* Resolved Tenant Scope & Permissions Summary */}
       <Card>
         <CardHeader>
@@ -273,18 +320,23 @@ export default function BusinessLandingPage() {
 
           <Separator />
 
-          <div className="flex flex-wrap gap-1.5" data-testid="granted-permissions-list">
-            {context.permissions.map((perm) => (
-              <Badge
-                key={perm}
-                variant="muted"
-                dir="ltr"
-                className="ltr-isolate font-mono text-[11px]"
-              >
-                {perm}
-              </Badge>
-            ))}
-          </div>
+          <details>
+            <summary className="cursor-pointer py-2 font-medium">
+              {ur ? 'تمام اختیارات' : 'View all permissions'}
+            </summary>
+            <div className="flex flex-wrap gap-1.5" data-testid="granted-permissions-list">
+              {context.permissions.map((perm) => (
+                <Badge
+                  key={perm}
+                  variant="muted"
+                  dir="ltr"
+                  className="ltr-isolate font-mono text-[11px]"
+                >
+                  {perm}
+                </Badge>
+              ))}
+            </div>
+          </details>
         </CardContent>
       </Card>
     </div>

@@ -29,7 +29,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(__dirname, '..');
 const backendRoot = path.resolve(frontendRoot, '..', 'backend');
-const platform = process.argv.includes('--platform');
+const businessCloseout = process.argv.includes('--business-closeout');
+const business = process.argv.includes('--business');
+const platform = business || businessCloseout || process.argv.includes('--platform');
 const platformShots = path.resolve(frontendRoot, '..', 'docs', 'phases', 'phase-11', 'screenshots');
 
 const pgBin = process.env.PG_BIN || 'C:\\Program Files\\PostgreSQL\\18\\bin';
@@ -64,9 +66,11 @@ function runCmd(program, args, opts = {}) {
 
 const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'kf10-e2e-'));
 const screenshotsDir =
-  platform && process.env.KF_UPDATE_PLATFORM_SHOTS === '1'
-    ? platformShots
-    : path.join(tmpBase, 'screenshots');
+  business && process.env.KF_UPDATE_BUSINESS_SHOTS === '1'
+    ? path.resolve(frontendRoot, '..', 'docs', 'phases', 'phase-12', 'screenshots')
+    : platform && process.env.KF_UPDATE_PLATFORM_SHOTS === '1'
+      ? platformShots
+      : path.join(tmpBase, 'screenshots');
 const ageMarker = path.join(tmpBase, 'age-session');
 const pgData = path.join(tmpBase, 'pgdata');
 const tlsDir = path.join(tmpBase, 'tls');
@@ -351,6 +355,8 @@ try {
       HOST: '127.0.0.1',
       PORT: String(apiPort),
       LOG_LEVEL: 'warn',
+      // Return UTC timestamptz values to the Prisma adapter before business-zone formatting.
+      PGOPTIONS: '-c timezone=UTC',
       DATABASE_URL: pgUrl('kf_application', rolePass.kf_application),
       IDENTITY_DATABASE_URL: pgUrl('kf_identity', rolePass.kf_identity),
       REDIS_URL: `redis://127.0.0.1:${redisPort}/0`,
@@ -454,9 +460,22 @@ try {
     E2E_API_INTERNAL_URL: `http://127.0.0.1:${apiPort}`,
     E2E_SCREENSHOTS_DIR: screenshotsDir,
   };
-  const extraPwArgs = platform
-    ? ['src/tests/e2e/phase11.spec.ts', ...process.argv.slice(2).filter((v) => v !== '--platform')]
-    : [...process.argv.slice(2), '--grep-invert', 'Phase 11'];
+  const extraPwArgs = businessCloseout
+    ? [
+        'src/tests/e2e/phase12-closeout.spec.ts',
+        ...process.argv.slice(2).filter((v) => v !== '--business-closeout'),
+      ]
+    : business
+      ? [
+          'src/tests/e2e/phase12.spec.ts',
+          ...process.argv.slice(2).filter((v) => v !== '--business'),
+        ]
+      : platform
+        ? [
+            'src/tests/e2e/phase11.spec.ts',
+            ...process.argv.slice(2).filter((v) => v !== '--platform'),
+          ]
+        : [...process.argv.slice(2), '--grep-invert', 'Phase 11|Phase 12'];
   const pwArgs = ['test', ...extraPwArgs, ...(platform ? ['--reporter=list', '--trace=off'] : [])];
   // Use async spawn (NOT spawnSync!) so the local mailServer on this event loop stays responsive
   const pwStatus = await new Promise((resolve, reject) => {

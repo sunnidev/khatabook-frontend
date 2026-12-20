@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { BusinessBoundary } from '@/features/business/review';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -97,79 +98,38 @@ function SidebarNavigation({
             {group.items.map((item) => {
               const Icon = ICON_MAP[item.icon];
               const href = `/b/${tenantId}${item.pathSuffix}`;
-              const active = pathname === href;
+              const active =
+                pathname === href || (!!item.pathSuffix && pathname.startsWith(href + '/'));
               const label = t(item.labelKey);
 
-              if (item.implementedInPhase10) {
-                const link = (
-                  <Link
-                    href={href}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={onNavigate}
-                    className={cn(
-                      'flex min-h-[44px] items-center gap-3 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-[3px] focus-visible:outline-focus',
-                      active
-                        ? 'bg-rail-active text-rail-active-foreground'
-                        : 'text-rail-foreground hover:bg-rail-active/70',
-                      collapsed && 'justify-center px-2',
-                    )}
-                  >
-                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    {!collapsed ? <span className="truncate">{label}</span> : null}
-                    {collapsed ? <span className="sr-only">{label}</span> : null}
-                  </Link>
-                );
-
-                return (
-                  <li key={item.id}>
-                    {collapsed ? (
-                      <Tooltip>
-                        <TooltipTrigger asChild>{link}</TooltipTrigger>
-                        <TooltipContent side="right">{label}</TooltipContent>
-                      </Tooltip>
-                    ) : (
-                      link
-                    )}
-                  </li>
-                );
-              }
-
-              // Deferred Phase 12 route: clearly labeled & non-broken (§11, §26)
-              const deferredRow = (
-                <div
-                  aria-disabled="true"
-                  title={`${label} — ${t('nav.deferredHint')}`}
+              const link = (
+                <Link
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={onNavigate}
                   className={cn(
-                    'flex min-h-[44px] cursor-not-allowed items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-sm text-rail-muted/85',
+                    'flex min-h-[44px] items-center gap-3 rounded-[8px] px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-[3px] focus-visible:outline-focus',
+                    active
+                      ? 'bg-rail-active text-rail-active-foreground'
+                      : 'text-rail-foreground hover:bg-rail-active/70',
                     collapsed && 'justify-center px-2',
                   )}
                 >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Icon className="h-5 w-5 shrink-0 opacity-75" aria-hidden="true" />
-                    {!collapsed ? <span className="truncate">{label}</span> : null}
-                  </span>
-                  {!collapsed ? (
-                    <Badge
-                      variant="muted"
-                      className="border-rail-muted/30 bg-rail-active/40 px-1.5 py-0 text-[10px] text-rail-muted"
-                    >
-                      {t('common.comingSoonPhase12')}
-                    </Badge>
-                  ) : null}
-                </div>
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  {!collapsed ? <span className="truncate">{label}</span> : null}
+                  {collapsed ? <span className="sr-only">{label}</span> : null}
+                </Link>
               );
 
               return (
                 <li key={item.id}>
                   {collapsed ? (
                     <Tooltip>
-                      <TooltipTrigger asChild>{deferredRow}</TooltipTrigger>
-                      <TooltipContent side="right">
-                        {label} ({t('common.comingSoonPhase12')})
-                      </TooltipContent>
+                      <TooltipTrigger asChild>{link}</TooltipTrigger>
+                      <TooltipContent side="right">{label}</TooltipContent>
                     </Tooltip>
                   ) : (
-                    deferredRow
+                    link
                   )}
                 </li>
               );
@@ -191,6 +151,7 @@ export function BusinessShell({ children }: { readonly children: React.ReactNode
   const tCommon = useTranslations('common');
   const tBrand = useTranslations('brand');
   const tNav = useTranslations('nav');
+  const current = usePathname().split('/')[3] || 'dashboard';
   const { tenantId, context } = useTenant();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -308,7 +269,7 @@ export function BusinessShell({ children }: { readonly children: React.ReactNode
                 items={[
                   { label: tCommon('allBusinesses'), href: '/business/select' },
                   { label: businessName, href: `/b/${tenantId}` },
-                  { label: tNav('items.dashboard') },
+                  { label: tNav('items.' + current) },
                 ]}
               />
               {context ? (
@@ -332,7 +293,7 @@ export function BusinessShell({ children }: { readonly children: React.ReactNode
           tabIndex={-1}
           className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 outline-none lg:px-8 lg:py-8"
         >
-          {children}
+          {context ? <BusinessBoundary>{children}</BusinessBoundary> : children}
         </main>
       </div>
     </div>

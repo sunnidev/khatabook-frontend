@@ -367,6 +367,8 @@ it('recovers from an unavailable health query and distinguishes missing telemetr
   mount(<Health />);
   await screen.findByRole('button', { name: t.refresh });
   expect(screen.getByRole('status').textContent).toContain(t.loading);
+  // Loading can render before the query subscribes to the deferred request.
+  await waitFor(() => expect(api.read).toHaveBeenCalled());
   pending.reject(err(503));
   await screen.findByRole('alert');
   click(t.retry);

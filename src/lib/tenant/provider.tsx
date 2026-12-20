@@ -56,7 +56,9 @@ export function TenantProvider({
       return res.data.data;
     },
     enabled,
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchInterval: 30000,
+    refetchOnWindowFocus: 'always',
   });
 
   const invalidateContext = React.useCallback(async () => {
