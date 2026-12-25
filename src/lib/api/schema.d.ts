@@ -33797,6 +33797,725 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/sync/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register installation (API-093)
+         * @description Mobile only. Requires business.switch and customers.read or suppliers.read. Each collection is filtered by its own grant.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "idempotency-key": string;
+                    /** @description Required for native business clients only */
+                    "X-KF-Client"?: "mobile";
+                    /** @description Required for all web mutations */
+                    "X-CSRF-Token"?: string;
+                };
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        installationId: string;
+                        binding: string;
+                        protocol: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                registrationId: string;
+                                protocol: number;
+                                /** Format: date-time */
+                                serverTime: string;
+                                scopeRevision: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                            };
+                            meta: {
+                                /** Format: uuid */
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                registrationId: string;
+                                protocol: number;
+                                /** Format: date-time */
+                                serverTime: string;
+                                scopeRevision: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                            };
+                            meta: {
+                                /** Format: uuid */
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:invalid-input";
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                            /** @enum {string} */
+                            title: "Invalid request";
+                            /** @enum {number} */
+                            status: 400;
+                            /** @enum {string} */
+                            detail: "Check the request parameters.";
+                            instance: string;
+                            requestId: string;
+                            fields?: {
+                                /** @enum {string} */
+                                field: "email" | "password" | "currentPassword" | "newPassword" | "proof" | "refreshToken";
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:authentication";
+                            /** @enum {string} */
+                            code: "AUTHENTICATION_REQUIRED";
+                            /** @enum {string} */
+                            title: "Unauthorized";
+                            /** @enum {number} */
+                            status: 401;
+                            /** @enum {string} */
+                            detail: "Authentication is required.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:forbidden";
+                            /** @enum {string} */
+                            code: "ACTION_DENIED";
+                            /** @enum {string} */
+                            title: "Forbidden";
+                            /** @enum {number} */
+                            status: 403;
+                            /** @enum {string} */
+                            detail: "This request is not permitted.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:not-found";
+                            /** @enum {string} */
+                            code: "RESOURCE_UNAVAILABLE";
+                            /** @enum {string} */
+                            title: "Not found";
+                            /** @enum {number} */
+                            status: 404;
+                            /** @enum {string} */
+                            detail: "The requested resource is unavailable.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:conflict";
+                            /** @enum {string} */
+                            code: "STATE_CONFLICT";
+                            /** @enum {string} */
+                            title: "Conflict";
+                            /** @enum {number} */
+                            status: 409;
+                            /** @enum {string} */
+                            detail: "Check the current state before continuing.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Reset required */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:reset";
+                            /** @enum {string} */
+                            code: "SYNC_RESET";
+                            /** @enum {string} */
+                            title: "Reset required";
+                            /** @enum {number} */
+                            status: 410;
+                            /** @enum {string} */
+                            detail: "Revalidate the installation and restart synchronization.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Content too large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:size";
+                            /** @enum {string} */
+                            code: "CONTENT_TOO_LARGE";
+                            /** @enum {string} */
+                            title: "Content too large";
+                            /** @enum {number} */
+                            status: 413;
+                            /** @enum {string} */
+                            detail: "Reduce the request size.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description URI too long */
+                414: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:uri";
+                            /** @enum {string} */
+                            code: "URI_TOO_LONG";
+                            /** @enum {string} */
+                            title: "URI too long";
+                            /** @enum {number} */
+                            status: 414;
+                            /** @enum {string} */
+                            detail: "Shorten the request target.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Unsupported media type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:media";
+                            /** @enum {string} */
+                            code: "UNSUPPORTED_MEDIA_TYPE";
+                            /** @enum {string} */
+                            title: "Unsupported media type";
+                            /** @enum {number} */
+                            status: 415;
+                            /** @enum {string} */
+                            detail: "Check the content type.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        /** @description Wait seconds */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:rate-limit";
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            /** @enum {string} */
+                            title: "Too many requests";
+                            /** @enum {number} */
+                            status: 429;
+                            /** @enum {string} */
+                            detail: "Please try again later.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:internal";
+                            /** @enum {string} */
+                            code: "INTERNAL_ERROR";
+                            /** @enum {string} */
+                            title: "Internal server error";
+                            /** @enum {number} */
+                            status: 500;
+                            /** @enum {string} */
+                            detail: "The request could not be completed.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Service unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:unavailable";
+                            /** @enum {string} */
+                            code: "DEPENDENCY_UNAVAILABLE";
+                            /** @enum {string} */
+                            title: "Service unavailable";
+                            /** @enum {number} */
+                            status: 503;
+                            /** @enum {string} */
+                            detail: "A required dependency is unavailable.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/sync/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read authorized directory changes (API-094)
+         * @description Mobile only. Requires business.switch and customers.read or suppliers.read. Each collection is filtered by its own grant.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header: {
+                    "x-kf-registration": string;
+                    "x-kf-binding": string;
+                    "x-kf-cursor"?: string;
+                    /** @description Required for native business clients only */
+                    "X-KF-Client"?: "mobile";
+                };
+                path: {
+                    tenantId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {string} */
+                                mode: "snapshot" | "delta";
+                                scopeRevision: string;
+                                changes: ({
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "CUSTOMER" | "SUPPLIER";
+                                    version: number;
+                                    /** @enum {string} */
+                                    action: "REMOVE";
+                                } | {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "CUSTOMER" | "SUPPLIER";
+                                    version: number;
+                                    /** @enum {string} */
+                                    action: "UPSERT";
+                                    code: string;
+                                    name: string;
+                                })[];
+                                nextCursor: string;
+                                hasMore: boolean;
+                                /** Format: date-time */
+                                serverTime: string;
+                            };
+                            meta: {
+                                /** Format: uuid */
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:invalid-input";
+                            /** @enum {string} */
+                            code: "INVALID_REQUEST";
+                            /** @enum {string} */
+                            title: "Invalid request";
+                            /** @enum {number} */
+                            status: 400;
+                            /** @enum {string} */
+                            detail: "Check the request parameters.";
+                            instance: string;
+                            requestId: string;
+                            fields?: {
+                                /** @enum {string} */
+                                field: "email" | "password" | "currentPassword" | "newPassword" | "proof" | "refreshToken";
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:authentication";
+                            /** @enum {string} */
+                            code: "AUTHENTICATION_REQUIRED";
+                            /** @enum {string} */
+                            title: "Unauthorized";
+                            /** @enum {number} */
+                            status: 401;
+                            /** @enum {string} */
+                            detail: "Authentication is required.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:forbidden";
+                            /** @enum {string} */
+                            code: "ACTION_DENIED";
+                            /** @enum {string} */
+                            title: "Forbidden";
+                            /** @enum {number} */
+                            status: 403;
+                            /** @enum {string} */
+                            detail: "This request is not permitted.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:not-found";
+                            /** @enum {string} */
+                            code: "RESOURCE_UNAVAILABLE";
+                            /** @enum {string} */
+                            title: "Not found";
+                            /** @enum {number} */
+                            status: 404;
+                            /** @enum {string} */
+                            detail: "The requested resource is unavailable.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:conflict";
+                            /** @enum {string} */
+                            code: "STATE_CONFLICT";
+                            /** @enum {string} */
+                            title: "Conflict";
+                            /** @enum {number} */
+                            status: 409;
+                            /** @enum {string} */
+                            detail: "Check the current state before continuing.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Reset required */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:reset";
+                            /** @enum {string} */
+                            code: "SYNC_RESET";
+                            /** @enum {string} */
+                            title: "Reset required";
+                            /** @enum {number} */
+                            status: 410;
+                            /** @enum {string} */
+                            detail: "Revalidate the installation and restart synchronization.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Content too large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:size";
+                            /** @enum {string} */
+                            code: "CONTENT_TOO_LARGE";
+                            /** @enum {string} */
+                            title: "Content too large";
+                            /** @enum {number} */
+                            status: 413;
+                            /** @enum {string} */
+                            detail: "Reduce the request size.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description URI too long */
+                414: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:uri";
+                            /** @enum {string} */
+                            code: "URI_TOO_LONG";
+                            /** @enum {string} */
+                            title: "URI too long";
+                            /** @enum {number} */
+                            status: 414;
+                            /** @enum {string} */
+                            detail: "Shorten the request target.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Unsupported media type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:media";
+                            /** @enum {string} */
+                            code: "UNSUPPORTED_MEDIA_TYPE";
+                            /** @enum {string} */
+                            title: "Unsupported media type";
+                            /** @enum {number} */
+                            status: 415;
+                            /** @enum {string} */
+                            detail: "Check the content type.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        /** @description Wait seconds */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:rate-limit";
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                            /** @enum {string} */
+                            title: "Too many requests";
+                            /** @enum {number} */
+                            status: 429;
+                            /** @enum {string} */
+                            detail: "Please try again later.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:internal";
+                            /** @enum {string} */
+                            code: "INTERNAL_ERROR";
+                            /** @enum {string} */
+                            title: "Internal server error";
+                            /** @enum {number} */
+                            status: 500;
+                            /** @enum {string} */
+                            detail: "The request could not be completed.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+                /** @description Service unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /** @enum {string} */
+                            type: "urn:khataflow:unavailable";
+                            /** @enum {string} */
+                            code: "DEPENDENCY_UNAVAILABLE";
+                            /** @enum {string} */
+                            title: "Service unavailable";
+                            /** @enum {number} */
+                            status: 503;
+                            /** @enum {string} */
+                            detail: "A required dependency is unavailable.";
+                            instance: string;
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {

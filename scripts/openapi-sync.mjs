@@ -22,9 +22,9 @@ const snapshotPath = path.join(root, 'contracts', 'openapi.snapshot.json');
 const provenancePath = path.join(root, 'contracts', 'PROVENANCE.json');
 const schemaOutPath = path.join(root, 'src', 'lib', 'api', 'schema.d.ts');
 
-const EXPECTED_SHA256 = '05DDE10FBF95360F20289C36B67DDE497DD5C302CCD4AABFFDB81D0E50D49EB9';
-const EXPECTED_OPERATIONS = 106;
-const EXPECTED_PATHS = 85;
+const EXPECTED_SHA256 = 'BA7DF3916F7AF606655E22A5D1B758D2FE9B7F889D753F1B922F42E22DBD0F2D';
+const EXPECTED_OPERATIONS = 108;
+const EXPECTED_PATHS = 87;
 
 function sha256(filePath) {
   return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').toUpperCase();
